@@ -52,7 +52,7 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           working-directory: tests
-          browser: chrome
+          browser: electron
           spec: cypress/e2e/smoke/*.cy.js
         env:
           CYPRESS_BASE_URL: ${{ inputs.base_url }}
