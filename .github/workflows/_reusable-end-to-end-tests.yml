@@ -69,7 +69,8 @@ jobs:
           working-directory: tests
           browser: chrome
           spec: cypress/e2e/*.cy.js
-#         wait-on: "http://localhost:5000/healthz"
+          wait-on: "http://localhost:3000/health"
+          wait-on-timeout: 60
           
       - uses: actions/upload-artifact@v7
         if: failure()
