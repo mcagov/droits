@@ -154,6 +154,15 @@ if (config.SERVICE_UNAVAILABLE) {
     res.render('index');
   })
 
+  app.all('/report/*', function(req, res, next) {
+    const excluded = ['/report/start', '/report/removed-property-check', '/report/removed-property-check-answer'];
+    if (excluded.includes(req.path)) return next();
+    if (!req.session.data || !req.session.data['removed-property']) {
+      return res.redirect('/report/start?expired=1');
+    }
+    next();
+  });
+
   // Load API routes
   app.use('/', routes());
 

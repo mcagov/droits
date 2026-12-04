@@ -45,24 +45,25 @@ const assertSessionExists = async (agent) => {
   expect(after.status).not.toBe(302);
 }
 const assertSessionCleared = async (agent) => {
-  // Session was cleared, so report-date is {} and /report/check-your-answers should redirect to the start page
+  // Session was destroyed, so the middleware redirect fires and returns to start with expired flag
   const afterClear = await agent.get('/report/check-your-answers');
   expect(afterClear.status).toBe(302);
-  expect(afterClear.headers.location).toBe('/report/start');
+  expect(afterClear.headers.location).toBe('/report/start?expired=1');
 }
 
 const uploadTestImage = async (agent) => {
+  await agent.post('/report/removed-property-check-answer').send({ 'removed-property': 'yes' });
   await agent
     .post('/report/property-form-image-upload/i0')
     .attach('image', Buffer.from('fake image data'), 'test.jpg');
 };
 
 describe('GET /report/check-your-answers', () => {
-  it('redirects to /report/start when report-date is empty', async () => {
+  it('redirects to /report/start?expired=1 when there is no draft session', async () => {
     const agent = request.agent(app);
     const res = await agent.get('/report/check-your-answers');
     expect(res.status).toBe(302);
-    expect(res.headers.location).toBe('/report/start');
+    expect(res.headers.location).toBe('/report/start?expired=1');
   });
 
   it('does not redirect to /report/start when report-date is populated', async () => {
@@ -88,6 +89,7 @@ describe('POST /report/confirmation — form validation', () => {
   it('renders errors when a wreck material item has no image', async () => {
     const agent = request.agent(app);
 
+    await populateSession(agent);
     await agent
       .post('/report/property-form-image/i0')
       .type('form')
@@ -329,15 +331,12 @@ describe('POST /report/confirmation — API submissions', () => {
     expect(axios.post).toHaveBeenCalledTimes(1);
   });
 
-  it('clears the session data after a successful submission', async () => {
+  it('destroys the session after a successful submission', async () => {
     const agent = request.agent(app);
     await populateSession(agent);
     await uploadTestImage(agent);
 
     await assertSessionExists(agent);
-    await agent.post('/report/confirmation').send({ 'property-declaration': 'on' });
-
-    // The session is cleared inside the POST /report/confirmation handler, which sets req.session.data = {} after a successful submission.
     await agent.post('/report/confirmation').send({ 'property-declaration': 'on' });
     await assertSessionCleared(agent);
   });

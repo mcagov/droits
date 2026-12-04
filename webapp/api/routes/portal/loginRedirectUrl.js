@@ -34,6 +34,7 @@ export default function (app) {
         const currentUserEmail = req.user.emails[0];
 
         req.session.user = req.user;
+        req.session.data = req.session.data || {};
         req.session.data.email = currentUserEmail;
 
         res.redirect('/portal/dashboard');

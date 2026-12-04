@@ -31,6 +31,7 @@ export const signIn = (users) => (req, res, next) => {
     }
 
     req.session.user = user;
+    req.session.data = req.session.data || {};
     req.session.data.email = email;
     res.redirect('/portal/dashboard');
   });

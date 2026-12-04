@@ -9,7 +9,7 @@ export default function (app) {
   // If user clicks back button on confirmation page it will redirect to start page
   app.get('/report/check-your-answers', function (req, res, next) {
     if (Object.keys(req.session.data['report-date']).length === 0) {
-      return res.redirect('/report/start');
+      return res.redirect('/report/start?expired=1');
     }
     next();
   });
@@ -207,11 +207,7 @@ export default function (app) {
               }
             );
 
-            // Clear session data
-            req.session.data = {};
-            // req.session.destroy();
-
-            return res.render('report/confirmation', { reference });
+            req.session.destroy(() => res.render('report/confirmation', { reference }));
           } else {
             console.error(`Posting Droit to API failed! - ${response.status}`);
             res.redirect('/error');
