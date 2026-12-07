@@ -35,6 +35,14 @@ describe('isDraftExpired', () => {
         expect(isDraftExpired(makeReq({ path }))).toBe(false);
     });
 
+    it.each([
+        '/portal/dashboard',
+        '/',
+        '/auth/login',
+    ])('does not flag a path outside /report: %s', (path) => {
+        expect(isDraftExpired(makeReq({ path }))).toBe(false);
+    });
+
     it('does not flag non-GET requests', () => {
         expect(isDraftExpired(makeReq({ method: 'POST' }))).toBe(false);
     });

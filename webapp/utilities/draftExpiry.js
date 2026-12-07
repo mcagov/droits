@@ -9,6 +9,7 @@ const EXEMPT_PATHS = [
 // the draft expired.
 export const isDraftExpired = (req) => {
     if (req.method !== 'GET') return false;
+    if (!req.path.startsWith('/report/')) return false;
     if (EXEMPT_PATHS.includes(req.path)) return false;
     if (!req.headers.cookie || !req.headers.cookie.includes('connect.sid=')) return false;
     if (!req.session.isNew) return false;
