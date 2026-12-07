@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 
@@ -20,6 +21,13 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+
+      {% if draftExpired %}
+        {% call govukNotificationBanner() %}
+          <p class="govuk-notification-banner__heading">Your draft report has expired</p>
+          <p class="govuk-body">Your answers have been deleted. You will need to start again.</p>
+        {% endcall %}
+      {% endif %}
 
       <h1 class="govuk-heading-xl">
         {% if serviceName %} {{ serviceName }} {% endif %}
