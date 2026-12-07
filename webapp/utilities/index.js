@@ -9,3 +9,4 @@ export { assignReportStatus } from './assignReportStatus';
 export { assignSalvageLocation } from './assignSalvageLocation';
 export { assignOutcome } from './assignOutcome';
 export { allWreckMaterialsHaveImages } from './allWreckMaterialsHaveImages';
+export { isDraftExpired } from './draftExpiry';
