@@ -218,6 +218,7 @@ describe('POST /report/confirmation — date formatting', () => {
   });
 
   const postWithFindDate = async (agent, { day, month, year }) => {
+    await populateSession(agent);
     await uploadTestImage(agent);
     await agent.post('/report/find-date-answer').type('form').send({
       'wreck-find-date-day': day,

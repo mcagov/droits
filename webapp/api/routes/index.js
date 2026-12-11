@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import reportStart from './report/start';
 import removedPropertyCheck from './report/removed-property-check';
 import location from './report/location';
 import findDate from './report/find-date';
@@ -32,6 +33,7 @@ import sendSample from './report/send-sample';
 export default () => {
   const app = Router();
 
+  reportStart(app);
   removedPropertyCheck(app);
   location(app);
   findDate(app);
