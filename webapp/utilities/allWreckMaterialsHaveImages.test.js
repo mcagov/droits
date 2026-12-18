@@ -12,6 +12,11 @@ jest.mock('fs', () => {
   };
 });
 
+// Genuine upload filenames are `${uuidv4()}${ext}` (see property-form-image-upload.js).
+const IMG_A = '11111111-1111-4111-8111-111111111111.jpg';
+const IMG_B = '22222222-2222-4222-8222-222222222222.png';
+const IMG_C = '33333333-3333-4333-8333-333333333333.jpeg';
+
 beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -24,17 +29,17 @@ afterEach(() => {
 
 describe('allWreckMaterialsHaveImages', () => {
   describe('image property type check', () => {
-    it('returns true when all items have a string image', async () => {
+    it('returns true when all items have a valid upload image', async () => {
       const obj = {
-        a: { image: 'photo1.jpg' },
-        b: { image: 'photo2.png' },
+        a: { image: IMG_A },
+        b: { image: IMG_B },
       };
       await expect(allWreckMaterialsHaveImages(obj)).resolves.toBe(true);
     });
 
     it('returns false when any item has no image property', async () => {
       const obj = {
-        a: { image: 'photo1.jpg' },
+        a: { image: IMG_A },
         b: { name: 'no image here' },
       };
       await expect(allWreckMaterialsHaveImages(obj)).resolves.toBe(false);
@@ -69,25 +74,27 @@ describe('allWreckMaterialsHaveImages', () => {
   describe('file existence check', () => {
     it('returns true when every image file exists on disk', async () => {
       const obj = {
-        a: { image: 'photo1.jpg' },
-        b: { image: 'photo2.png' },
+        a: { image: IMG_A },
+        b: { image: IMG_B },
       };
       await expect(allWreckMaterialsHaveImages(obj)).resolves.toBe(true);
       expect(fs.promises.access).toHaveBeenCalledTimes(2);
     });
 
     it('resolves each image path against the uploads directory', async () => {
-      const obj = { a: { image: 'photo1.jpg' } };
+      const obj = { a: { image: IMG_A } };
       await allWreckMaterialsHaveImages(obj);
       const [calledPath] = fs.promises.access.mock.calls[0];
-      expect(calledPath).toMatch(/uploads[\\/]photo1\.jpg$/);
+      expect(calledPath).toMatch(
+        new RegExp(`uploads[\\\\/]${IMG_A.replace('.', '\\.')}$`),
+      );
     });
 
     it('returns false when an image file is missing from disk', async () => {
       fs.promises.access.mockRejectedValueOnce(
         Object.assign(new Error('ENOENT'), { code: 'ENOENT' }),
       );
-      const obj = { a: { image: 'missing.jpg' } };
+      const obj = { a: { image: IMG_A } };
       await expect(allWreckMaterialsHaveImages(obj)).resolves.toBe(false);
     });
 
@@ -98,12 +105,27 @@ describe('allWreckMaterialsHaveImages', () => {
           Object.assign(new Error('ENOENT'), { code: 'ENOENT' }),
         );
       const obj = {
-        a: { image: 'exists.jpg' },
-        b: { image: 'missing.jpg' },
-        c: { image: 'never-checked.jpg' },
+        a: { image: IMG_A },
+        b: { image: IMG_B },
+        c: { image: IMG_C },
       };
       await expect(allWreckMaterialsHaveImages(obj)).resolves.toBe(false);
       expect(fs.promises.access).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('path validation (security)', () => {
+    it.each([
+      ['relative traversal', '../../../etc/passwd'],
+      ['absolute path', '/etc/passwd'],
+      ['app secrets file', '../.env.json'],
+      ['non-upload filename', 'photo1.jpg'],
+      ['wrong extension', '44444444-4444-4444-4444-444444444444.svg'],
+      ['embedded separator', 'subdir/11111111-1111-4111-8111-111111111111.jpg'],
+    ])('rejects %s without touching the filesystem', async (_label, image) => {
+      const obj = { a: { image } };
+      await expect(allWreckMaterialsHaveImages(obj)).resolves.toBe(false);
+      expect(fs.promises.access).not.toHaveBeenCalled();
     });
   });
 });
