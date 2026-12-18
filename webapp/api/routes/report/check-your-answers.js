@@ -1,7 +1,7 @@
 import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
-import {allWreckMaterialsHaveImages, formatValidationErrors} from '../../../utilities';
+import {allWreckMaterialsHaveImages, formatValidationErrors, resolveUploadedImage} from '../../../utilities';
 
 const { body, validationResult } = require('express-validator');
 var cloneDeep = require('lodash.clonedeep');
@@ -102,13 +102,9 @@ export default function (app) {
         for (const prop in sd['property']) {
           if (sd['property'].hasOwnProperty(prop)) {
             const innerObj = sd['property'][prop];
-            const filePath = path.resolve(
-              __dirname,
-              '../../../uploads/',
-              innerObj.image
-            );
 
             try {
+              const filePath = resolveUploadedImage(innerObj.image);
               const imageData = await fs.promises.readFile(filePath, 'base64');
 
               innerObj.image = {
