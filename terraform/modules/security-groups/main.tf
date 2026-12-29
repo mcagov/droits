@@ -6,7 +6,6 @@ resource "aws_security_group" "backoffice" {
     from_port       = 0
     to_port         = 0
     security_groups = [aws_security_group.backoffice-lb.id]
-    cidr_blocks     = ["0.0.0.0/0"]
     description     = "Allow inbound access from the backoffice LB only"
   }
   egress {
